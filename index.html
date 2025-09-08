@@ -20,14 +20,16 @@
       display: flex;
       justify-content: center;
       margin-bottom: 10px;
+      flex-wrap: wrap;
     }
     .tab {
-      padding: 10px 20px;
-      margin: 0 2px;
+      padding: 10px 15px;
+      margin: 3px;
       background: #333;
       border: none;
       color: #fff;
       cursor: pointer;
+      border-radius: 4px;
     }
     .tab.active {
       background: #4ab3f4;
@@ -41,6 +43,9 @@
     }
     .tab-content.active {
       display: block;
+    }
+    .stat-row {
+      margin: 5px 0;
     }
     select, input {
       margin: 5px;
@@ -63,6 +68,13 @@
       padding: 15px;
       background: #222;
       border-radius: 6px;
+      text-align: left;
+      max-width: 400px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .results h2 {
+      text-align: center;
     }
   </style>
 </head>
@@ -78,38 +90,12 @@
     <button class="tab" data-tab="weapon">Weapon</button>
   </div>
 
-  <!-- Gear panels -->
-  <div id="helm" class="tab-content active">
-    <h2>Helm</h2>
-    <select class="stat"><option>Attack</option><option>Defense</option></select>
-    <input type="number" class="value" placeholder="Value"><br>
-    <select class="stat"><option>Attack</option><option>Defense</option></select>
-    <input type="number" class="value" placeholder="Value"><br>
-  </div>
-
-  <div id="armor" class="tab-content">
-    <h2>Armor</h2>
-    <select class="stat"><option>Attack</option><option>Defense</option></select>
-    <input type="number" class="value" placeholder="Value"><br>
-  </div>
-
-  <div id="gloves" class="tab-content">
-    <h2>Gloves</h2>
-    <select class="stat"><option>Attack</option><option>Defense</option></select>
-    <input type="number" class="value" placeholder="Value"><br>
-  </div>
-
-  <div id="boots" class="tab-content">
-    <h2>Boots</h2>
-    <select class="stat"><option>Attack</option><option>Defense</option></select>
-    <input type="number" class="value" placeholder="Value"><br>
-  </div>
-
-  <div id="weapon" class="tab-content">
-    <h2>Weapon</h2>
-    <select class="stat"><option>Attack</option><option>Defense</option></select>
-    <input type="number" class="value" placeholder="Value"><br>
-  </div>
+  <!-- Gear Panels -->
+  <div id="helm" class="tab-content active"><h2>Helm</h2></div>
+  <div id="armor" class="tab-content"><h2>Armor</h2></div>
+  <div id="gloves" class="tab-content"><h2>Gloves</h2></div>
+  <div id="boots" class="tab-content"><h2>Boots</h2></div>
+  <div id="weapon" class="tab-content"><h2>Weapon</h2></div>
 
   <button onclick="calculate()">Calculate Stats</button>
 
@@ -117,40 +103,91 @@
     <h2>Total Stats</h2>
     <p>Attack: <span id="total-attack">0</span></p>
     <p>Defense: <span id="total-defense">0</span></p>
+    <p>HP: <span id="total-hp">0</span></p>
+    <p>Crit Chance: <span id="total-crit">0</span>%</p>
+    <p>Crit Damage: <span id="total-critdmg">0</span>%</p>
+    <p>Attack Speed: <span id="total-as">0</span>%</p>
+    <p>Evasion: <span id="total-eva">0</span>%</p>
   </div>
 
   <script>
-    // tab switching
+    const statsList = [
+      "Attack","Defense","HP","Crit Chance","Crit Damage","Attack Speed","Evasion"
+    ];
+
+    function makeGearPanel(id) {
+      const panel = document.getElementById(id);
+      for (let i=0; i<4; i++) {
+        const row = document.createElement("div");
+        row.className = "stat-row";
+
+        const sel = document.createElement("select");
+        sel.className = "stat";
+
+        // Default placeholder
+        let placeholder = document.createElement("option");
+        placeholder.value = "";
+        placeholder.textContent = "— Select Stat —";
+        placeholder.disabled = true;
+        placeholder.selected = true;
+        sel.appendChild(placeholder);
+
+        // Add actual stats
+        statsList.forEach(s => {
+          let opt = document.createElement("option");
+          opt.value = s;
+          opt.textContent = s;
+          sel.appendChild(opt);
+        });
+
+        const input = document.createElement("input");
+        input.type = "number";
+        input.className = "value";
+        input.placeholder = "Value";
+
+        row.appendChild(sel);
+        row.appendChild(input);
+        panel.appendChild(row);
+      }
+    }
+
+    ["helm","armor","gloves","boots","weapon"].forEach(makeGearPanel);
+
+    // Tab switching
     const tabs = document.querySelectorAll(".tab");
     const contents = document.querySelectorAll(".tab-content");
-
     tabs.forEach(tab => {
       tab.addEventListener("click", () => {
         tabs.forEach(t => t.classList.remove("active"));
         tab.classList.add("active");
-
         contents.forEach(c => c.classList.remove("active"));
         document.getElementById(tab.dataset.tab).classList.add("active");
       });
     });
 
-    // calculation
     function calculate() {
-      let attack = 0;
-      let defense = 0;
+      let totals = {
+        "Attack":0,"Defense":0,"HP":0,
+        "Crit Chance":0,"Crit Damage":0,"Attack Speed":0,"Evasion":0
+      };
 
       document.querySelectorAll(".tab-content").forEach(panel => {
         const stats = panel.querySelectorAll(".stat");
         const values = panel.querySelectorAll(".value");
         stats.forEach((stat, i) => {
-          let val = parseInt(values[i].value) || 0;
-          if (stat.value === "Attack") attack += val;
-          if (stat.value === "Defense") defense += val;
+          if (!stat.value) return; // skip placeholder
+          let val = parseFloat(values[i].value) || 0;
+          totals[stat.value] += val;
         });
       });
 
-      document.getElementById("total-attack").textContent = attack;
-      document.getElementById("total-defense").textContent = defense;
+      document.getElementById("total-attack").textContent = totals["Attack"];
+      document.getElementById("total-defense").textContent = totals["Defense"];
+      document.getElementById("total-hp").textContent = totals["HP"];
+      document.getElementById("total-crit").textContent = totals["Crit Chance"];
+      document.getElementById("total-critdmg").textContent = totals["Crit Damage"];
+      document.getElementById("total-as").textContent = totals["Attack Speed"];
+      document.getElementById("total-eva").textContent = totals["Evasion"];
     }
   </script>
 </body>
