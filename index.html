@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EHT Gear Optimizer</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #111;
+      color: #eee;
+      text-align: center;
+      margin: 0;
+      padding: 0;
+    }
+    h1 {
+      margin: 20px 0;
+    }
+    .tabs {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+    .tab {
+      padding: 10px 20px;
+      margin: 0 2px;
+      background: #333;
+      border: none;
+      color: #fff;
+      cursor: pointer;
+    }
+    .tab.active {
+      background: #4ab3f4;
+    }
+    .tab-content {
+      display: none;
+      background: #222;
+      padding: 20px;
+      margin: 10px;
+      border-radius: 6px;
+    }
+    .tab-content.active {
+      display: block;
+    }
+    select, input {
+      margin: 5px;
+      padding: 5px;
+      border-radius: 4px;
+      border: none;
+    }
+    button {
+      margin-top: 15px;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 5px;
+      background: #4ab3f4;
+      color: #000;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .results {
+      margin-top: 20px;
+      padding: 15px;
+      background: #222;
+      border-radius: 6px;
+    }
+  </style>
+</head>
+<body>
+  <h1>EHT Gear Optimizer</h1>
+  <p>Input gear stats → calculate totals</p>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="helm">Helm</button>
+    <button class="tab" data-tab="armor">Armor</button>
+    <button class="tab" data-tab="gloves">Gloves</button>
+    <button class="tab" data-tab="boots">Boots</button>
+    <button class="tab" data-tab="weapon">Weapon</button>
+  </div>
+
+  <!-- Gear panels -->
+  <div id="helm" class="tab-content active">
+    <h2>Helm</h2>
+    <select class="stat"><option>Attack</option><option>Defense</option></select>
+    <input type="number" class="value" placeholder="Value"><br>
+    <select class="stat"><option>Attack</option><option>Defense</option></select>
+    <input type="number" class="value" placeholder="Value"><br>
+  </div>
+
+  <div id="armor" class="tab-content">
+    <h2>Armor</h2>
+    <select class="stat"><option>Attack</option><option>Defense</option></select>
+    <input type="number" class="value" placeholder="Value"><br>
+  </div>
+
+  <div id="gloves" class="tab-content">
+    <h2>Gloves</h2>
+    <select class="stat"><option>Attack</option><option>Defense</option></select>
+    <input type="number" class="value" placeholder="Value"><br>
+  </div>
+
+  <div id="boots" class="tab-content">
+    <h2>Boots</h2>
+    <select class="stat"><option>Attack</option><option>Defense</option></select>
+    <input type="number" class="value" placeholder="Value"><br>
+  </div>
+
+  <div id="weapon" class="tab-content">
+    <h2>Weapon</h2>
+    <select class="stat"><option>Attack</option><option>Defense</option></select>
+    <input type="number" class="value" placeholder="Value"><br>
+  </div>
+
+  <button onclick="calculate()">Calculate Stats</button>
+
+  <div class="results" id="results">
+    <h2>Total Stats</h2>
+    <p>Attack: <span id="total-attack">0</span></p>
+    <p>Defense: <span id="total-defense">0</span></p>
+  </div>
+
+  <script>
+    // tab switching
+    const tabs = document.querySelectorAll(".tab");
+    const contents = document.querySelectorAll(".tab-content");
+
+    tabs.forEach(tab => {
+      tab.addEventListener("click", () => {
+        tabs.forEach(t => t.classList.remove("active"));
+        tab.classList.add("active");
+
+        contents.forEach(c => c.classList.remove("active"));
+        document.getElementById(tab.dataset.tab).classList.add("active");
+      });
+    });
+
+    // calculation
+    function calculate() {
+      let attack = 0;
+      let defense = 0;
+
+      document.querySelectorAll(".tab-content").forEach(panel => {
+        const stats = panel.querySelectorAll(".stat");
+        const values = panel.querySelectorAll(".value");
+        stats.forEach((stat, i) => {
+          let val = parseInt(values[i].value) || 0;
+          if (stat.value === "Attack") attack += val;
+          if (stat.value === "Defense") defense += val;
+        });
+      });
+
+      document.getElementById("total-attack").textContent = attack;
+      document.getElementById("total-defense").textContent = defense;
+    }
+  </script>
+</body>
+</html>
